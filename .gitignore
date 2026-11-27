@@ -1,0 +1,13 @@
+# Private Wi-Fi credentials (copy secrets.example.h to create it)
+GPS_Navigator/secrets.h
+
+# Build output
+build/
+.pio/
+*.bin
+*.elf
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
