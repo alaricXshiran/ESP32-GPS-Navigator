@@ -4,12 +4,12 @@ A handheld navigation device built on an ESP32. It reads a GPS module over seria
 
 ## Features
 
-- **GPS:** position, satellites, fix status, speed, date and local time (Sri Lanka, UTC+5:30)
-- **Compass:** 0–359° heading, 8-point direction, north arrow, calibration (hard + soft iron) saved to flash
-- **Waypoints:** up to 400, stored as CSV in LittleFS. Add, edit, rename, delete, mark current position, CSV import/export
-- **Navigation:** distance left, LEFT / RIGHT / STRAIGHT guidance, average speed, ETA, arrival time, trip distance and lifetime total
+- **GPS:** position, satellites, fix status, HDOP (accuracy), speed, date and local time (Sri Lanka, UTC+5:30)
+- **Compass:** smoothed 0–359° heading, 8-point direction, north arrow, calibration (hard + soft iron) saved to flash. While moving faster than walking pace, navigation uses the GPS course instead
+- **Waypoints:** up to 400, stored as CSV in LittleFS (crash-safe saving). Add, edit, rename, delete, mark current position, nearest-first list, CSV import/export
+- **Navigation:** arrow pointing to the waypoint, distance left, LEFT / RIGHT / AHEAD guidance, average speed, ETA, arrival time, trip distance and lifetime total
 - **Wi-Fi web page:** off by default. Hold ENTER to start a hotspot and manage everything from a phone browser
-- **Battery:** voltage, percentage and 6-bar display (disabled until the voltage divider is wired)
+- **Battery:** voltage, percentage, 6-bar display and a battery icon on the main screen (disabled until the voltage divider is wired)
 
 ## Hardware
 
@@ -55,7 +55,7 @@ Battery divider: `Battery+ — 100k — GPIO34 — 100k — GND`, then set `BATT
 |--------|--------|
 | ENTER (short press) | Open menu / select |
 | ENTER (hold 1.5 s) | Start the Wi-Fi hotspot |
-| UP / DOWN | Move through lists |
+| UP / DOWN | Move through lists (hold to scroll fast) |
 | BACK | Go back, stop navigation, or turn Wi-Fi off |
 
 ## Phone web page
@@ -64,7 +64,7 @@ Battery divider: `Battery+ — 100k — GPIO34 — 100k — GND`, then set `BATT
 2. Connect your phone to the hotspot shown on screen.
 3. Open `http://192.168.4.1` in a browser.
 
-From there you can add, edit and delete waypoints, import/export CSV, stop navigation and reset the total distance.
+From there you can add, edit and delete waypoints, import/export CSV (max 64 KB), stop navigation and reset the total distance. If the waypoint list changed after you loaded a page (for example you marked a location on the device), edit and delete are refused. Reload the page and try again.
 
 ## Waypoint CSV format
 
@@ -80,13 +80,15 @@ Commas are not allowed in names. Importing a CSV **replaces** all waypoints. See
 Near the top of the sketch:
 
 - `UTC_OFFSET_SECONDS`: your time zone (default Sri Lanka, `19800`)
-- `MAG_DECLINATION_DEG`: magnetic declination for your area ([NOAA calculator](https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml))
-- `ARRIVAL_RADIUS_M`, `MIN_MOVING_SPEED_KMH`, `GPS_FIX_TIMEOUT_MS`: navigation behaviour
+- `MAG_DECLINATION_DEG`: magnetic declination for your area (default `-2.0` for Sri Lanka; check yours with the [NOAA calculator](https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml))
+- `ARRIVAL_RADIUS_M`, `MIN_MOVING_SPEED_KMH`, `GPS_FIX_TIMEOUT_MS`, `MAX_HDOP`: navigation behaviour
+- `GPS_HEADING_ON_KMH` / `GPS_HEADING_OFF_KMH`: speeds at which navigation switches between GPS course and compass
+- `COMPASS_SMOOTHING`, `SPEED_SMOOTHING`: how much the heading and ETA speed are smoothed
 
 ## Known limitations
 
 - No tilt compensation, so hold the device flat for an accurate heading.
-- Average speed and ETA include time spent stopped.
+- The trip average speed includes time spent stopped (the ETA uses smoothed current speed instead).
 
 ## License
 
